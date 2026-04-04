@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id              Int         @id @default(autoincrement())
+  email           String      @unique
+  passwordHash    String      @map("password_hash")
+  name            String
+  phone           String?
+  avatarUrl       String?     @map("avatar_url")
+  role            Role        @default(tenant)
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  isActivated     Boolean     @default(false) @map("is_activated") 
+  activationLink  String?     @unique @map("activation_link")
+
+  token           Token?
+  apartments      Apartment[]
+  bookings        Booking[]
+
+  @@map("users")
+}
+
+model Token {
+  id            Int     @id @default(autoincrement())
+  userId        Int     @unique @map("user_id")
+  refreshToken String  @unique @map("refresh_token") @db.VarChar(500)
+  
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade) 
+  
+  @@index([userId], map:"token_user_id_fkey")
+  @@map("tokens")
+}
+
+model Apartment {
+  id            Int       @id @default(autoincrement())
+  landlordId    Int       @map("landlord_id")
+  title         String
+  description   String?
+  address       String
+  city          String
+  pricePerNight Float     @map("price_per_night")
+  rooms         Int
+  maxGuests     Int       @map("max_guests")
+  photos        Json?
+  amenities     Json?
+  lockSerial    String?   @map("lock_serial")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  landlord      User      @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  bookings      Booking[]
+
+  @@index([landlordId], map: "apartments_landlord_id_fkey")
+  @@map("apartments")
+  @@fulltext([title, description, address])
+}
+
+model Booking {
+  id                  Int             @id @default(autoincrement())
+  apartmentId         Int             @map("apartment_id")
+  tenantId            Int             @map("tenant_id")
+  checkInDate         DateTime        @map("check_in_date")
+  checkOutDate        DateTime        @map("check_out_date")
+  guestsCount         Int             @map("guests_count")
+  totalPrice          Float           @map("total_price")
+  status              BookingStatus   @default(pending)
+  accessCode          String?         @unique @map("access_code")
+  accessCodeExpiresAt DateTime?       @map("access_code_expires_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  apartment           Apartment       @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  tenant              User            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  review              Review?
+
+  @@index([apartmentId], map: "bookings_apartment_id_fkey")
+  @@index([tenantId], map: "bookings_tenant_id_fkey")
+  @@map("bookings")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @unique @map("booking_id")
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+enum Role {
+  landlord
+  tenant
+
+  @@map("roles")
+}
+
+enum BookingStatus {
+  pending
+  paid
+  confirmed
+  cancelled
+
+  @@map("booking_statuses")
+}
