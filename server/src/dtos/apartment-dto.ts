@@ -1,6 +1,6 @@
-import { Apartment } from "@prisma/client";
+import { Apartment } from '@prisma/client';
 
-export default class ApartmentDto{
+export default class ApartmentDto {
     id: number;
     title: string;
     description: string | null;
@@ -14,7 +14,7 @@ export default class ApartmentDto{
     landlordId: number;
     createdAt: Date;
 
-    constructor(apartment: Apartment){
+    constructor(apartment: Apartment) {
         this.id = apartment.id;
         this.title = apartment.title;
         this.description = apartment.description;

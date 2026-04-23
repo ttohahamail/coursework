@@ -20,11 +20,11 @@ class MailService {
         this.transporter = nodemailer.createTransport(options);
     }
 
-    async sendActivationMail(to: string, link: string) {
+    async sendActivationMail(to: string, link: string, message: string,) {
         const info = await this.transporter.sendMail({
             from: process.env.SMTP_USER,
             to,
-            subject: `Активация аккаунта на ${process.env.API_URL}`,
+            subject: `${message} на ${process.env.API_URL}`,
             text: 'This message was sent using Ethereal.',
             html: `
                 <div>
@@ -34,6 +34,7 @@ class MailService {
                 `,
         });
     }
+
 }
 
 export default new MailService();

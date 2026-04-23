@@ -39,7 +39,8 @@ class UserService {
 
         await mailService.sendActivationMail(
             userData.email,
-            `${process.env.API_URL}/api/activate/${activationLink}`
+            `${process.env.API_URL}/api/auth/activate/${activationLink}`,
+            'Активировать аккаунт'
         );
 
         const userDto = new UserDto(user);
@@ -61,7 +62,7 @@ class UserService {
             throw ApiError.BadRequest('Incorrect activation link');
         }
 
-        prisma.user.update({
+        await prisma.user.update({
             where: { activationLink },
             data: { isActivated: true },
         });
@@ -74,6 +75,9 @@ class UserService {
 
         if (!user) {
             throw ApiError.BadRequest("The user wasn\'t found");
+        }
+        if (!user.isActivated) {
+            throw ApiError.BadRequest('Email not activated');
         }
 
         const isPassEquals = await bcrypt.compare(password, user.passwordHash);

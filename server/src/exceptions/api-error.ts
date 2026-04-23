@@ -16,7 +16,7 @@ export default class ApiError extends Error {
         return new ApiError(400, message, errors);
     }
 
-    static AccessDeniedError(): ApiError{
-        return new ApiError(403, "You don't have permission to access this resource")
+    static AccessDeniedError(): ApiError {
+        return new ApiError(403, "You don't have permission to access this resource");
     }
 }

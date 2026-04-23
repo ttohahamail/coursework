@@ -69,6 +69,7 @@ model Booking {
   checkOutDate        DateTime        @map("check_out_date")
   guestsCount         Int             @map("guests_count")
   totalPrice          Float           @map("total_price")
+  activationLink      String?         @unique @map("activation_link")
   status              BookingStatus   @default(pending)
   accessCode          String?         @unique @map("access_code")
   accessCodeExpiresAt DateTime?       @map("access_code_expires_at")

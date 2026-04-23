@@ -8,13 +8,13 @@ export default async function authMiddleware(req: Request, res: Response, next: 
         if (!authorizationHeader) {
             return next(ApiError.UnauthorizedError());
         }
-        const accesToken = authorizationHeader.split(' ')[1];
+        const accessToken = authorizationHeader.split(' ')[1];
 
-        if (!accesToken) {
+        if (!accessToken) {
             return next(ApiError.UnauthorizedError());
         }
 
-        const userData = await tokenService.validateToken(accesToken, 'access');
+        const userData = await tokenService.validateToken(accessToken, 'access');
 
         if (!userData) {
             return next(ApiError.UnauthorizedError());

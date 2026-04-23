@@ -1,4 +1,5 @@
 export interface ApartmentFilters {
+    landlordId: number;
     title: string;
     address?: string;
     city?: string;

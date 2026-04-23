@@ -6,6 +6,7 @@ import prisma from './config/database';
 import authRouter from './router/authRouter';
 import errorMiddleware from './middleware/error-middleware';
 import apartmentRouter from './router/apartmentRouter';
+import bookingRouter from './router/bookingRouter'
 
 const PORT = process.env.PORT || 8080;
 const app = express();
@@ -21,6 +22,7 @@ app.use(
 app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', authRouter);
 app.use('/api/apartment', apartmentRouter);
+app.use('/api/booking', bookingRouter)
 app.use(errorMiddleware);
 
 const startServer = async (): Promise<void> => {

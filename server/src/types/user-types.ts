@@ -18,6 +18,12 @@ export interface IUserResponse {
     createdAt: Date;
 }
 
+export interface IUserAuthDao {
+    id: number;
+    role: Role;
+    email: string;
+}
+
 // export interface IUserUpdate {
 //     name?: string
 //     phone?: string
